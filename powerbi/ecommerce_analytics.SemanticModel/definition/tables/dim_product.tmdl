@@ -1,0 +1,53 @@
+/// Products with the category name in English.
+table dim_product
+	lineageTag: 60de8b10-8980-50a7-b9a8-8e5833fc2edf
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 05d5a586-c82d-51ea-b69d-00f7c3b12667
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 94543b17-65ec-59c5-b278-6da12f2c4bce
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 69d89874-a753-58b6-8f5c-bfdc09860d66
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column 'Category (Portuguese)'
+		dataType: string
+		isHidden
+		lineageTag: 1938352b-7f84-54f7-9d7e-69b3f0edff89
+		summarizeBy: none
+		sourceColumn: Category (Portuguese)
+
+		annotation SummarizationSetBy = User
+
+	partition dim_product = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "dim_product"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"product_key", "product_id", "category", "category_pt"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"product_key", Int64.Type}, {"product_id", type text}, {"category", type text}, {"category_pt", type text}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"category", "Category"}, {"category_pt", "Category (Portuguese)"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table

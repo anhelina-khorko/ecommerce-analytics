@@ -1,0 +1,125 @@
+/// Calendar 2016-2018, marked as the date table.
+table dim_date
+	lineageTag: 08512fa1-e3e9-5714-a50e-c5644041d36c
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0ef4ee5e-ff26-580e-bc93-444ebfb0282b
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: f38e17ed-aa7b-5984-b9a6-a65ad74dcb2b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 99077c6d-e14f-5edc-9940-7a0f23fc8772
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: dbea2811-7041-59bc-aa06-f1dd9f6dc905
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	column month_number
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 46c0ce6b-f79b-5b9f-9947-8917b477e16b
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: f6272c70-c229-5c69-8cc8-e92575931bdb
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: b06b2f0f-2b09-5853-bd6d-8299591c8620
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: year_month_number
+
+		annotation SummarizationSetBy = User
+
+	column year_month_number
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9ac6e8b5-1bd7-5f36-92f8-87d73cc13e11
+		summarizeBy: none
+		sourceColumn: year_month_number
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: f7130861-9463-5b71-a2aa-916fd7e77cb4
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_week
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec6d9ac1-22c2-561f-978f-dd4364a1c58d
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		dataType: string
+		lineageTag: 69e61378-96ff-5b05-b232-7732cad4157c
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: day_of_week
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "dim_date"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"date_key", "date", "year", "quarter_label", "month_number", "month_name", "year_month", "year_month_number", "month_start", "day_of_week", "day_name"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"date_key", Int64.Type}, {"date", type date}, {"year", Int64.Type}, {"quarter_label", type text}, {"month_number", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"year_month_number", Int64.Type}, {"month_start", type date}, {"day_of_week", Int64.Type}, {"day_name", type text}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"date", "Date"}, {"year", "Year"}, {"quarter_label", "Quarter"}, {"month_name", "Month"}, {"year_month", "Year Month"}, {"month_start", "Month Start"}, {"day_name", "Weekday"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table

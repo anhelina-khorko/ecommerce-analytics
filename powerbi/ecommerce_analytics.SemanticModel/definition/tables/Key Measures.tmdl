@@ -1,0 +1,273 @@
+table 'Key Measures'
+	lineageTag: 1baa0d35-6e98-5122-82ab-b375e351f329
+
+	/// Sum of item prices (freight excluded) of non-canceled orders.
+	measure 'Total Revenue' = SUM ( fct_order_items[price] )
+		formatString: \R\$ #,0
+		displayFolder: Sales
+		lineageTag: 6843dff6-f445-5f15-bd7f-8f44fe640396
+
+	/// Number of orders.
+	measure Orders = DISTINCTCOUNT ( fct_order_items[order_id] )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 20c3e271-7cbc-518e-abc8-676221d9a4e0
+
+	/// Revenue per order.
+	measure 'Average Order Value' = DIVIDE ( [Total Revenue], [Orders] )
+		formatString: \R\$ #,0.00
+		displayFolder: Sales
+		lineageTag: 8860ed95-ee7d-5e8f-85d7-c80594e95747
+
+	/// Number of order items.
+	measure 'Items Sold' = COUNTROWS ( fct_order_items )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 041d1e16-1328-576d-b4c4-8620eb3767f9
+
+	/// Freight charged to customers.
+	measure 'Freight Value' = SUM ( fct_order_items[freight_value] )
+		formatString: \R\$ #,0
+		displayFolder: Sales
+		lineageTag: 8dee4698-5ec6-5d37-919c-9fdfb37f9781
+
+	/// Revenue one month earlier.
+	measure 'Revenue Previous Month' = CALCULATE ( [Total Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+		formatString: \R\$ #,0
+		displayFolder: Time Intelligence
+		lineageTag: 26a8ae48-f420-5564-8ace-0873938b260c
+
+	/// Month-over-month revenue change.
+	measure 'Revenue MoM %' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR PreviousRevenue = [Revenue Previous Month]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentRevenue ) && NOT ISBLANK ( PreviousRevenue ),
+			        DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 346b3c1d-9147-5140-8c31-4d6e893be8ec
+
+	/// Revenue in the same period one year earlier.
+	measure 'Revenue Previous Year' = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \R\$ #,0
+		displayFolder: Time Intelligence
+		lineageTag: c95b3c12-1865-5253-b591-ed7b259ec0c9
+
+	/// Year-over-year revenue change.
+	measure 'Revenue YoY %' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR PreviousRevenue = [Revenue Previous Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentRevenue ) && NOT ISBLANK ( PreviousRevenue ),
+			        DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 89eb519f-5bb2-516b-9808-0f37f7a91019
+
+	/// Cumulative revenue from the start of the year.
+	measure 'Running Total Revenue' = TOTALYTD ( [Total Revenue], dim_date[Date] )
+		formatString: \R\$ #,0
+		displayFolder: Time Intelligence
+		lineageTag: 15c2ef9d-69c3-5402-b6c5-0b662729d3e6
+
+	/// Orders delivered to the customer.
+	measure 'Delivered Orders' = CALCULATE ( [Orders], fct_order_items[is_delivered] = 1 )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 19855277-f83e-5dd2-92e4-56ffd2692fc5
+
+	/// Orders delivered after the estimated delivery date.
+	measure 'Late Orders' = CALCULATE ( [Orders], fct_order_items[delivered_late] = 1 )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: beab31a9-d71a-5cc3-83a3-633ba1e33b72
+
+	/// Share of delivered orders that arrived after the estimated date.
+	measure 'Late Delivery Rate' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 64818c71-3f96-5e69-9543-dade6440ed26
+
+	/// Average days from purchase to delivery, per order.
+	measure 'Avg Delivery Days' =
+			AVERAGEX (
+			    VALUES ( fct_order_items[order_id] ),
+			    CALCULATE ( MAX ( fct_order_items[delivery_days] ) )
+			)
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: ee6434df-ff7a-5872-839a-ac567ec91254
+
+	/// Orders with a review.
+	measure 'Reviewed Orders' = CALCULATE ( [Orders], fct_order_items[has_review] = 1 )
+		formatString: #,0
+		displayFolder: Satisfaction
+		lineageTag: 4c1b91f9-ad35-56c0-bba9-de4ab1ebed92
+
+	/// Orders with a 1-2 star review.
+	measure 'Low Review Orders' = CALCULATE ( [Orders], fct_order_items[is_low_review] = 1 )
+		formatString: #,0
+		displayFolder: Satisfaction
+		lineageTag: e21547b8-1b8e-5367-84a8-82e26014ff06
+
+	/// Share of reviewed orders with a 1-2 star review.
+	measure '% 1-2 Star Reviews' = DIVIDE ( [Low Review Orders], [Reviewed Orders] )
+		formatString: 0.0%
+		displayFolder: Satisfaction
+		lineageTag: 258ecc79-2783-5e49-b373-6b2dda2b3470
+
+	/// Average review score per order (latest review of each order).
+	measure 'Average Review Score' =
+			AVERAGEX (
+			    VALUES ( fct_order_items[order_id] ),
+			    CALCULATE ( MAX ( fct_order_items[Review Score] ) )
+			)
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: 25245729-46b2-5592-9bb6-e1aae941e3eb
+
+	/// 1-2 star reviews that contain a text comment.
+	measure 'Low Reviews With Comment' =
+			CALCULATE (
+			    COUNTROWS ( fct_reviews ),
+			    fct_reviews[is_low_review] = 1,
+			    fct_reviews[has_comment] = 1
+			)
+		formatString: #,0
+		displayFolder: Satisfaction
+		lineageTag: 854ce867-b76c-5b03-b2e3-38a5fdfd8205
+
+	/// Share of commented 1-2 star reviews that belong to the topic.
+	measure 'Topic Share of Low Reviews' =
+			DIVIDE (
+			    [Low Reviews With Comment],
+			    CALCULATE ( [Low Reviews With Comment], REMOVEFILTERS ( fct_reviews[Topic] ) )
+			)
+		formatString: 0.0%
+		displayFolder: Satisfaction
+		lineageTag: 5f903a23-0b3e-5d47-bd60-1bfdd3b43a5b
+
+	/// Customers who placed an order.
+	measure Customers = DISTINCTCOUNT ( fct_order_items[customer_key] )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 11a6fd96-124d-5f97-95a2-3b10f184d287
+
+	/// Customers with more than one order in their lifetime.
+	measure 'Repeat Customers' = CALCULATE ( [Customers], dim_customer[Is Repeat Customer] = TRUE () )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 445f39d9-c741-57e0-b9fa-30c7fba5a7cb
+
+	/// Share of customers with more than one order.
+	measure 'Repeat Customer Rate' = DIVIDE ( [Repeat Customers], [Customers] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: a16def65-b691-5bab-9586-506f7d982151
+
+	/// Average orders per customer.
+	measure 'Orders per Customer' = DIVIDE ( [Orders], [Customers] )
+		formatString: 0.000
+		displayFolder: Customers
+		lineageTag: 5df5da97-3698-5878-a858-0959c9264368
+
+	/// Average revenue per customer.
+	measure 'Revenue per Customer' = DIVIDE ( [Total Revenue], [Customers] )
+		formatString: \R\$ #,0.00
+		displayFolder: Customers
+		lineageTag: 46c0c2d1-ba60-5286-a5f1-d8807cc7a99f
+
+	/// Customers placing their first order in the period.
+	measure 'New Customers' = CALCULATE ( [Customers], fct_order_items[is_first_order] = 1 )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: d0f6aafb-8d20-5dac-acc1-342173ed152b
+
+	/// Customers placing a repeat order in the period.
+	measure 'Returning Customers' = [Customers] - [New Customers]
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: ff91c59c-d5c3-55fb-b298-4c4f3122f7d7
+
+	/// Customers in the first-purchase cohort.
+	measure 'Cohort Customers' =
+			CALCULATE (
+			    [Customers],
+			    REMOVEFILTERS ( dim_date ),
+			    REMOVEFILTERS ( fct_order_items[Months Since First Purchase] ),
+			    fct_order_items[Months Since First Purchase] = 0
+			)
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 74f6a51a-7dae-542e-815e-0eb8d46a1d04
+
+	/// Share of the cohort that ordered again N months after the first purchase.
+	measure 'Cohort Retention %' = DIVIDE ( CALCULATE ( [Customers], REMOVEFILTERS ( dim_date ) ), [Cohort Customers] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 365fd3a4-faf0-5591-8f32-86eb490bebac
+
+	/// Font color for month-over-month change.
+	measure 'MoM Color' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Revenue MoM %] ), "#666666",
+			    [Revenue MoM %] < 0, "#dc3c3d",
+			    "#006c10"
+			)
+		displayFolder: Formatting
+		lineageTag: d12803cb-c557-5821-997e-abea2d3155e4
+
+	/// Font color for year-over-year change.
+	measure 'YoY Color' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Revenue YoY %] ), "#666666",
+			    [Revenue YoY %] < 0, "#dc3c3d",
+			    "#006c10"
+			)
+		displayFolder: Formatting
+		lineageTag: 4cf2cf7f-6c31-5d02-aa58-ad92a139979d
+
+	/// Orange for late delivery groups, blue otherwise.
+	measure 'Delay Bar Color' = IF ( MAX ( fct_order_items[delivery_vs_estimate_order] ) >= 4, "#f47230", "#257de0" )
+		displayFolder: Formatting
+		lineageTag: 27e03d77-a78c-57ca-a762-9085556a6c36
+
+	/// Seller name and location for the drill-through page.
+	measure 'Selected Seller' =
+			VAR SellerName = SELECTEDVALUE ( dim_seller[Seller], "All sellers" )
+			VAR SellerPlace = SELECTEDVALUE ( dim_seller[Seller City] ) & ", " & SELECTEDVALUE ( dim_seller[Seller State] )
+			RETURN
+			    IF ( HASONEVALUE ( dim_seller[Seller] ), SellerName & " · " & SellerPlace, SellerName )
+		displayFolder: Formatting
+		lineageTag: ac85bed3-2326-53a8-9e24-a0ad9972834b
+
+	/// Month shown in the tooltip page.
+	measure 'Selected Month' = SELECTEDVALUE ( dim_date[Year Month], "Several months" )
+		displayFolder: Formatting
+		lineageTag: a4b6d257-ddf3-56d8-bb40-c2fdb88db895
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: d1722590-4623-5434-adcb-5d4a3488be63
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Measures' = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [Placeholder = text], {})
+			in
+			    Source
+
+	annotation PBI_ResultType = Table

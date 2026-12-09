@@ -1,0 +1,201 @@
+/// One row per order item of non-canceled orders.
+table fct_order_items
+	lineageTag: a6c6f970-1166-5848-a7fd-41fb5d34bcb0
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 73bf6d10-8ea3-5051-be92-e2bc41101234
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column order_item_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a94569f-3b42-5239-918e-7fcdae2c66df
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32e90e0d-b628-5497-96f3-b9e759be591b
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1f161e66-0aae-5e06-970f-73d8c3b0549c
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column seller_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7b06e7a8-1cf4-5af4-b3f0-47ca22fdc219
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1601d20c-b113-5db3-843d-8f1865b01a08
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: 10e8dd4b-d9c2-5c33-a800-4f6f0b1a8dac
+		summarizeBy: none
+		sourceColumn: Order Status
+
+		annotation SummarizationSetBy = User
+
+	column price
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: baedaddd-0427-5815-82ef-07a5f0634aae
+		summarizeBy: none
+		sourceColumn: price
+
+		annotation SummarizationSetBy = User
+
+	column freight_value
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c1531edc-4181-5bf8-aa04-9984040f012a
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	column is_delivered
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e726286-e0e8-5b45-a30c-664416f4d099
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+		annotation SummarizationSetBy = User
+
+	column delivery_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8c11b2d8-4305-5957-aff7-cdd7645e5a8e
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	column delivered_late
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f30ccd7f-9160-53cf-9f2e-8bcf96ee465f
+		summarizeBy: none
+		sourceColumn: delivered_late
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery vs Estimate'
+		dataType: string
+		lineageTag: d8ac28ec-414d-5648-88b6-90d9600e422e
+		summarizeBy: none
+		sourceColumn: Delivery vs Estimate
+		sortByColumn: delivery_vs_estimate_order
+
+		annotation SummarizationSetBy = User
+
+	column delivery_vs_estimate_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 95d81d1e-d603-5ab9-bc01-7aced9b56bcf
+		summarizeBy: none
+		sourceColumn: delivery_vs_estimate_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: b79600cd-0f46-5c3f-8b82-af8f4357317f
+		summarizeBy: none
+		sourceColumn: Review Score
+
+		annotation SummarizationSetBy = User
+
+	column has_review
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 438365e1-d292-5107-8d7f-3376db1104e7
+		summarizeBy: none
+		sourceColumn: has_review
+
+		annotation SummarizationSetBy = User
+
+	column is_low_review
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d84bd139-a411-50fc-ad56-b50049d3cafc
+		summarizeBy: none
+		sourceColumn: is_low_review
+
+		annotation SummarizationSetBy = User
+
+	column 'Months Since First Purchase'
+		dataType: int64
+		formatString: 0
+		lineageTag: c171678a-b79c-5100-98b8-2092033783a2
+		summarizeBy: none
+		sourceColumn: Months Since First Purchase
+
+		annotation SummarizationSetBy = User
+
+	column is_first_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3be675e6-eb16-5c83-a390-2db650a20af2
+		summarizeBy: none
+		sourceColumn: is_first_order
+
+		annotation SummarizationSetBy = User
+
+	partition fct_order_items = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "fct_order_items"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"order_id", "order_item_id", "customer_key", "product_key", "seller_key", "purchase_date_key", "order_status", "price", "freight_value", "is_delivered", "delivery_days", "delivered_late", "delivery_vs_estimate", "delivery_vs_estimate_order", "review_score", "has_review", "is_low_review", "months_since_first_purchase", "is_first_order"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"seller_key", Int64.Type}, {"purchase_date_key", Int64.Type}, {"order_status", type text}, {"price", type number}, {"freight_value", type number}, {"is_delivered", Int64.Type}, {"delivery_days", Int64.Type}, {"delivered_late", Int64.Type}, {"delivery_vs_estimate", type text}, {"delivery_vs_estimate_order", Int64.Type}, {"review_score", Int64.Type}, {"has_review", Int64.Type}, {"is_low_review", Int64.Type}, {"months_since_first_purchase", Int64.Type}, {"is_first_order", Int64.Type}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"order_status", "Order Status"}, {"delivery_vs_estimate", "Delivery vs Estimate"}, {"review_score", "Review Score"}, {"months_since_first_purchase", "Months Since First Purchase"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,61 @@
+/// Marketplace sellers.
+table dim_seller
+	lineageTag: 3bf005d9-fa64-5d89-8403-0952c8df8808
+
+	column seller_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bbb82ebf-b6e6-5acc-96cd-21a217736153
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = User
+
+	column seller_id
+		dataType: string
+		isHidden
+		lineageTag: 00f9fcf8-d1ef-5682-9190-29ebb6d7930a
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column Seller
+		dataType: string
+		lineageTag: 37b9014c-d918-594e-86b4-bf5e4aa7b322
+		summarizeBy: none
+		sourceColumn: Seller
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller City'
+		dataType: string
+		lineageTag: ae06e996-d639-5b2d-867d-fcce7fbe3942
+		summarizeBy: none
+		sourceColumn: Seller City
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller State'
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 51f86e58-cf1f-55ed-bcf9-a68269dbc471
+		summarizeBy: none
+		sourceColumn: Seller State
+
+		annotation SummarizationSetBy = User
+
+	partition dim_seller = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "dim_seller"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"seller_key", "seller_id", "seller_label", "city", "state"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"seller_key", Int64.Type}, {"seller_id", type text}, {"seller_label", type text}, {"city", type text}, {"state", type text}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"seller_label", "Seller"}, {"city", "Seller City"}, {"state", "Seller State"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table

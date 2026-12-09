@@ -1,0 +1,31 @@
+relationship 27ce6db0-6d29-56ba-ba8e-68c2021d41ab
+	fromColumn: fct_order_items.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 78b46c6e-b6d0-5115-a424-403701c56a30
+	fromColumn: fct_order_items.product_key
+	toColumn: dim_product.product_key
+
+relationship d76a3fc0-379a-55ba-ac63-75a6a3090981
+	fromColumn: fct_order_items.seller_key
+	toColumn: dim_seller.seller_key
+
+relationship 5372e449-e9e5-5d98-a8e2-5acb25e51d98
+	fromColumn: fct_order_items.purchase_date_key
+	toColumn: dim_date.date_key
+
+relationship 2651ea78-2a42-5395-81a1-91e710aa31f9
+	fromColumn: fct_reviews.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 6a23fca6-5d45-5d43-a361-03db0ef8a669
+	fromColumn: fct_reviews.product_key
+	toColumn: dim_product.product_key
+
+relationship bad6d265-a983-5a0f-b824-d3f711823388
+	fromColumn: fct_reviews.seller_key
+	toColumn: dim_seller.seller_key
+
+relationship ca7b3998-1548-54ff-90e0-e274a08d85d7
+	fromColumn: fct_reviews.purchase_date_key
+	toColumn: dim_date.date_key

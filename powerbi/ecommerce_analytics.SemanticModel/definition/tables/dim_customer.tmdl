@@ -1,0 +1,81 @@
+/// One row per real customer (customer_unique_id) with the first purchase cohort.
+table dim_customer
+	lineageTag: 61159f32-ade3-5de7-8cbb-ba6890927265
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5de5bd08-3bcb-54e4-bb99-c724d114acda
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_unique_id
+		dataType: string
+		isHidden
+		lineageTag: 42856fcd-7c2a-5b7d-8ac6-c16023224ab6
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer City'
+		dataType: string
+		lineageTag: a15d37f0-e72b-5291-af92-3e8f8aa5fde0
+		summarizeBy: none
+		sourceColumn: Customer City
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer State'
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 6b5a032e-9773-57cc-a011-3c05b6db2f22
+		summarizeBy: none
+		sourceColumn: Customer State
+
+		annotation SummarizationSetBy = User
+
+	column 'Cohort Month'
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: afa59521-ba94-50a2-96db-8cff581692d7
+		summarizeBy: none
+		sourceColumn: Cohort Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Orders Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 037d39fe-6a1b-5fef-8421-fbc399504eb6
+		summarizeBy: none
+		sourceColumn: Orders Count
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Repeat Customer'
+		dataType: boolean
+		lineageTag: 1fd71b03-d76b-59cd-832a-4f8519b5bcb6
+		summarizeBy: none
+		sourceColumn: Is Repeat Customer
+
+		annotation SummarizationSetBy = User
+
+	partition dim_customer = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "dim_customer"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"customer_key", "customer_unique_id", "city", "state", "cohort_month", "orders_count", "is_repeat_customer"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"customer_key", Int64.Type}, {"customer_unique_id", type text}, {"city", type text}, {"state", type text}, {"cohort_month", type date}, {"orders_count", Int64.Type}, {"is_repeat_customer", type logical}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"city", "Customer City"}, {"state", "Customer State"}, {"cohort_month", "Cohort Month"}, {"orders_count", "Orders Count"}, {"is_repeat_customer", "Is Repeat Customer"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table

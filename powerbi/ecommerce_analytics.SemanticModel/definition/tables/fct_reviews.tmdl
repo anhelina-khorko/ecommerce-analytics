@@ -1,0 +1,148 @@
+/// One row per review; topic and sentiment come from the AI classification.
+table fct_reviews
+	lineageTag: db5b8150-e262-5d49-83d1-ec0ce408badf
+
+	column review_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98c88074-b8fa-5ffb-aba7-faf1dfdbb0d5
+		summarizeBy: none
+		sourceColumn: review_key
+
+		annotation SummarizationSetBy = User
+
+	column review_id
+		dataType: string
+		isHidden
+		lineageTag: 76a0eb21-dda0-503a-8a4e-da2659a1a089
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = User
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 68dd8a17-3aed-598f-b638-7ee30ca835e2
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b5c4d656-4ab5-5295-9472-3831bc062a9a
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column seller_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 627d9bba-6f7a-5dfb-b17b-9283b528b241
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4caedcda-4b69-53cc-bf32-b4a60696f534
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81702737-0412-5610-8de1-3c85a1869bc6
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: d1f110f1-8579-56c1-b1ca-f0b0b0e09b20
+		summarizeBy: none
+		sourceColumn: Review Score
+
+		annotation SummarizationSetBy = User
+
+	column is_low_review
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 92a0b08d-6417-5a44-ac6d-1a1ca84d51aa
+		summarizeBy: none
+		sourceColumn: is_low_review
+
+		annotation SummarizationSetBy = User
+
+	column has_comment
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6281dd98-0bd0-58a6-af66-fe50ecfd3203
+		summarizeBy: none
+		sourceColumn: has_comment
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Text'
+		dataType: string
+		lineageTag: ec07b4e1-7158-5efd-935a-0bd912d7a82d
+		summarizeBy: none
+		sourceColumn: Review Text
+
+		annotation SummarizationSetBy = User
+
+	column delivered_late
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ced35e9e-5ece-5de3-8860-69b787f826a3
+		summarizeBy: none
+		sourceColumn: delivered_late
+
+		annotation SummarizationSetBy = User
+
+	column Topic
+		dataType: string
+		lineageTag: 9ec958db-92b4-5f38-8a30-2245ef0dc9de
+		summarizeBy: none
+		sourceColumn: Topic
+
+		annotation SummarizationSetBy = User
+
+	column Sentiment
+		dataType: string
+		lineageTag: 37c164f5-fa9b-5adf-a3c3-e18cc584fc45
+		summarizeBy: none
+		sourceColumn: Sentiment
+
+		annotation SummarizationSetBy = User
+
+	partition fct_reviews = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(PgServer, PgDatabase),
+			    Data = Source{[Schema = "mart", Item = "fct_reviews"]}[Data],
+			    SelectedColumns = Table.SelectColumns(Data, {"review_key", "review_id", "order_id", "customer_key", "seller_key", "product_key", "purchase_date_key", "review_score", "is_low_review", "has_comment", "review_text", "delivered_late", "topic", "sentiment"}),
+			    TypedColumns = Table.TransformColumnTypes(SelectedColumns, {{"review_key", Int64.Type}, {"review_id", type text}, {"order_id", type text}, {"customer_key", Int64.Type}, {"seller_key", Int64.Type}, {"product_key", Int64.Type}, {"purchase_date_key", Int64.Type}, {"review_score", Int64.Type}, {"is_low_review", Int64.Type}, {"has_comment", Int64.Type}, {"review_text", type text}, {"delivered_late", Int64.Type}, {"topic", type text}, {"sentiment", type text}}),
+			    RenamedColumns = Table.RenameColumns(TypedColumns, {{"review_score", "Review Score"}, {"review_text", "Review Text"}, {"topic", "Topic"}, {"sentiment", "Sentiment"}})
+			in
+			    RenamedColumns
+
+	annotation PBI_ResultType = Table
