@@ -40,6 +40,26 @@ select
     case when p.is_delivered then p.delivered_to_customer_at::date - p.purchased_at::date end as delivery_days,
     case when p.is_delivered then (p.delivered_to_customer_at::date > p.estimated_delivery_date)::int end as delivered_late,
     case when p.is_delivered then p.delivered_to_customer_at::date - p.estimated_delivery_date end as days_vs_estimate,
+    case
+        when not p.is_delivered then 'Not delivered'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= -15 then '15+ days early'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= -8 then '8-14 days early'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 0 then '0-7 days early'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 3 then '1-3 days late'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 7 then '4-7 days late'
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 14 then '8-14 days late'
+        else '15+ days late'
+    end as delivery_vs_estimate,
+    case
+        when not p.is_delivered then 8
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= -15 then 1
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= -8 then 2
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 0 then 3
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 3 then 4
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 7 then 5
+        when p.delivered_to_customer_at::date - p.estimated_delivery_date <= 14 then 6
+        else 7
+    end as delivery_vs_estimate_order,
     r.review_score,
     (r.review_score is not null)::int as has_review,
     (r.review_score <= 2)::int as is_low_review,
