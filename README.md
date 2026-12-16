@@ -180,4 +180,4 @@ Requirements: Python 3.12+, PostgreSQL 14+, Power BI Desktop (Windows) for the r
 
 Brazilian E-Commerce Public Dataset by Olist, published on Kaggle under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The data is used here for non-commercial,
-educational purposes; seller and customer identifiers are anonymized by Olist. Raw files are not included in this repository.
+educational purposes; seller and customer identifiers are anonymized by Olist. Raw files are not included in this repository. Code is under the MIT License (see LICENSE). Derived data in this repository (the Power BI file powerbi/report.pbix, the Excel report excel/stakeholder_report.xlsx and the hand-labeled reviews in docs/) comes from the Olist dataset and is shared under the same CC BY-NC-SA 4.0 license.
